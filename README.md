@@ -47,8 +47,8 @@ Comake Pi D2Pro 是一套 **面向 SSU9391G 平台的硬件评估与方案验证
 | 接口（模块） | 名称 | 规格 | 用途（外设） |
 | --- | --- | --- | --- |
 | SSU9391G | 主控 SoC | ARM 32-bit 平台 | 为设备提供核心计算与控制能力 |
-| DDR4 | 内存 | 2 颗 DDR4 | 为 SSU9391G 主控提供高速运行内存 |
-| eMMC | 存储 | 板载 eMMC，customer 分区挂载在 eMMC | 板载数据存储，存放 customer 分区内容 |
+| DDR4 | 内存 | 2 颗 DDR4(512MB+512MB) | 为 SSU9391G 主控提供高速运行内存 |
+| eMMC | 存储 | 板载 eMMC(64GB)，customer 分区挂载在 eMMC | 板载数据存储，存放 customer 分区内容 |
 | SPI NOR FLASH | 存储 | 128Mbit SPI NOR FLASH，系统启动介质 | 存放 BOOT、KERNEL、rootfs、miservice 等系统分区，支持 NOR 启动 |
 | 主板 CN1 | 调试串口接口 | 3P 排针，TTL 电平，波特率 115200，TX / RX / GND | 主板调试串口，连接 SGS Debug Tool 小板查看启动日志、进入 U-Boot 命令行（SGS Debug Tool 小板、Windows PC） |
 | 主板 J1 | USB 调试 / 烧录接口 | 24P Type-C，USB3.0（SS 差分对）+ USB2.0（D+ / D-），不支持供电 | 连接 PC 进行 USB 固件升级与调试，不能作为供电入口（USB 数据线、PC） |

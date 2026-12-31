@@ -47,8 +47,8 @@ Base board (VB) interface diagram (left: front; right: back):
 | Interface (Module) | Name | Specification | Purpose (Peripherals) |
 | --- | --- | --- | --- |
 | SSU9391G | Main SoC | ARM 32-bit platform | Provides core compute and control capability for the device |
-| DDR4 | Memory | 2 DDR4 chips | Provides high-speed runtime memory for the SSU9391G SoC |
-| eMMC | Storage | Onboard eMMC; the customer partition is mounted on eMMC | Onboard data storage holding the customer partition contents |
+| DDR4 | Memory | 2 DDR4 chips (512MB+512MB) | Provides high-speed runtime memory for the SSU9391G SoC |
+| eMMC | Storage | Onboard eMMC (64GB); the customer partition is mounted on eMMC | Onboard data storage holding the customer partition contents |
 | SPI NOR FLASH | Storage | 128Mbit SPI NOR FLASH, system boot medium | Holds system partitions such as BOOT, KERNEL, rootfs, and miservice; supports NOR boot |
 | Main board CN1 | Debug UART Interface | 3P pin header, TTL level, baud rate 115200, TX / RX / GND | Debug serial port on the main board; connect an SGS Debug Tool board to view boot logs and enter the U-Boot command line (SGS Debug Tool board, Windows PC) |
 | Main board J1 | USB Debug / Burning Interface | 24P Type-C, USB3.0 (SS differential pair) + USB2.0 (D+ / D-), no power supply | Connects to a PC for USB firmware upgrade and debugging; cannot be used as a power input (USB data cable, PC) |
