@@ -26,9 +26,21 @@
 
 Comake Pi D2Pro 是一套 **面向 SSU9391G 平台的硬件评估与方案验证套件**，由主板（核心板）与底板两部分组成，两者通过两个 100P（DF40 系列）板对板连接器对插装配使用。主板搭载 SSU9391G 主控芯片，集成调试接口，板载 DDR4 ×2、eMMC 与 128Mbit SPI NOR FLASH；底板提供整机对外的电源、显示、摄像头、音频、网络与扩展接口。以下是具体的硬件规格描述。
 
-#### 1.3.1 主板接口模块示意图
+#### 1.3.1 接口示意图
+
+主板接口示意图（左：正面；右：背面）：
 
 ![Comake Pi D2Pro 主板接口模块示意图](mymedia/fig1-1_main_board_interfaces.svg)
+
+底板有 VA、VB 两个版本，两者的差异见 1.3.3 节。
+
+底板（VA）接口示意图（左：正面；右：背面）：
+
+![Comake Pi D2Pro 底板（VA）接口模块示意图](mymedia/fig1-2_base_board_va_interfaces.svg)
+
+底板（VB）接口示意图（左：正面；右：背面）：
+
+![Comake Pi D2Pro 底板（VB）接口模块示意图](mymedia/fig1-3_base_board_vb_interfaces.svg)
 
 #### 1.3.2 接口概览
 
@@ -65,6 +77,20 @@ Comake Pi D2Pro 是一套 **面向 SSU9391G 平台的硬件评估与方案验证
 | 底板 UW1 | WiFi 模块座（预留） | 模块座 | 预留 WiFi 模块（详见原理图） |
 | 底板 M1 | 板对板连接器 | 100P 板对板（DF40 系列），音频 / 网口 / USB 信号 | 与主板 M3 对插，把底板音频、网口、USB 等信号接入主板 |
 | 底板 M2 | 板对板连接器 | 100P 板对板（DF40 系列），MIPI 摄像头 / SD 信号 | 与主板 M1 对插，把底板摄像头、SD 等信号接入主板 |
+
+#### 1.3.3 底板 VA 与 VB 差异
+
+底板分 VA（丝印 D2-PRO-B-VA）、VB（丝印 D2-PRO-B-VB）两个版本，除 MIPI 摄像头接口的 lane 分组不同外，其余接口完全一致，可按摄像头配置选型：VA 把 MIPI RX0 拆成 SJ1、SJ2 两个 2-lane 座，最多支持四路 2-lane 摄像头；VB 把 MIPI RX0 合并成 SJ2 一个 4-lane 座，支持两路 4-lane + 一路 2-lane。
+
+| 项目 | 底板 VA | 底板 VB |
+| --- | --- | --- |
+| 底板丝印 | D2-PRO-B-VA | D2-PRO-B-VB |
+| MIPI 摄像头座 | 4 个：SJ1、SJ2、SJ3、SJ4 | 3 个：SJ2、SJ3、SJ4 |
+| MIPI RX0 | 2+2 lane：SJ1（CH0 ~ 2）+ SJ2（CH3 ~ 5） | 4 lane：SJ2（CH0 ~ 4） |
+| MIPI RX1 | SJ4（CH0 ~ 4，4 lane） | SJ4（CH0 ~ 4，4 lane） |
+| MIPI RX2 | SJ3（CH0 ~ 2，2 lane） | SJ3（CH0 ~ 2，2 lane） |
+| MIPI 组合 | 2+2+2+2（最多 4 路 2-lane） | 4+4+2（2 路 4-lane + 1 路 2-lane） |
+| 其余接口 | 相同 | 相同 |
 
 ---
 
@@ -233,40 +259,150 @@ bash D2Pro_linux_setup.sh all
 
 下载完成后的 `SourceCode/` 目录结构如下：
 
+| 目录 | 说明 |
+| --- | --- |
+| boot | U-Boot 相关启动代码，支持多种系统升级方式（目前支持 SD 卡升级、网络升级、USB 升级等多种方法）及开机启动画面等功能 |
+| kernel | Linux 相关环境设置、设备树，以及网卡、触摸屏、USB、SDMMC、Gsensor 等多种外设驱动 |
+| sdk | 包含 mi_sdk、sensor driver、demo app 等代码 |
+| project | 包含整个工程所用环境变量、配置信息、根文件系统，以及其他目录下生成的、需要打包烧录到机器上的驱动、库等文件，和最终烧录所需的相关文件 |
+| optee | OP-TEE 可信执行环境 |
+
 ```
 SourceCode/
-├── boot/                # U-Boot 引导程序
-│   ├── cmd/             #   SGS 提供的 U-Boot 命令（estar.c 涉及系统升级）
-│   ├── configs/         #   项目配置文件（infinity6f_comake_d2pro_defconfig）
-│   └── drivers/         #   SGS 提供的外设驱动
-│
-├── kernel/              # Linux 内核
-│   ├── arch/            #   架构相关代码
-│   │   └── arm/         #   ARM 32-bit：设备树 boot/dts/infinity6f-comake-d2pro.dts、配置 configs/infinity6f_comake_d2pro_defconfig
-│   ├── drivers/         #   SGS 提供的外设驱动
-│   └── modules/         #   编译生成的内核模块（.ko）
-│
-├── optee/               # OP-TEE 可信执行环境
-│   ├── optee_os/        #   TEE OS 源码
-│   ├── optee_client/    #   客户端库
-│   └── optee_examples/  #   示例
-│
-├── project/             # 编译与打包入口
-│   ├── board/           #   板级文件（IPL、U-Boot、TF-A、OP-TEE 镜像、分区表、IQ 文件、IPU 固件等）
-│   ├── configs/         #   defconfig 配置文件
-│   ├── image/           #   镜像制作的配置文件、工具与脚本（产物在 output/images/）
-│   ├── kbuild/          #   内核 kbuild 集成（kernel_mod_list 决定打包哪些 ko）
-│   ├── release/         #   SDK 对应的库文件与头文件
-│   ├── scripts/         #   内核 kbuild 脚本及 scripts/sgs 工具脚本
-│   └── tools/           #   预编译工具链与调试/生产工具
-│
-└── sdk/                 # 含 mi_sdk、sensor driver、demo app 等代码
-    ├── driver/          #   SensorDriver：sensor 驱动源码
-    └── verify/          #   示例 APP 及所需组件
-        ├── common/          #   大部分示例 APP 所需的公共组件
-        ├── prebuild_libs/   #   部分示例编译所需的第三方/预编译库
-        ├── sample_code/     #   demo 代码（source/i6f 下按模块存放）
-        └── release_feature/ #   release 特性 demo（dla 等）
+├── boot/
+├── kernel/
+├── optee/
+├── project/
+└── sdk/
+```
+
+**boot 目录**（结构与原版 U-Boot 一致，重点关注以下目录）：
+
+```
+SourceCode/
+└── boot/
+    ├── cmd/             # SGS 提供的 U-Boot 相关命令，其中包含 estar.c，涉及系统升级
+    ├── drivers/         # SGS 提供的外设驱动
+    └── configs/
+        └── infinity6f_comake_d2pro_defconfig    # 项目配置文件，不同型号使用不同配置，具体可查看 Alkaid defconfig 中 UBOOT_CONFIG 参数的定义
+```
+
+**kernel 目录**（结构与原版 kernel 基本一致，重点关注以下目录）：
+
+```
+SourceCode/
+└── kernel/
+    ├── arch/
+    │   └── arm/
+    │       ├── boot/
+    │       │   └── dts/
+    │       │       └── infinity6f-comake-d2pro.dts    # 设备树文件
+    │       └── configs/
+    │           └── infinity6f_comake_d2pro_defconfig    # 项目配置文件，不同型号使用不同配置，具体可查看 Alkaid defconfig 中 KERNEL_CONFIG 参数的定义
+    └── drivers/         # SGS 提供的外设驱动
+```
+
+**sdk 目录**（示例 APP 及 sensor 驱动源码等）：
+
+```
+SourceCode/
+└── sdk/
+    ├── verify/
+    │   ├── common/              # sample_code 大部分示例 APP 所需要的组件
+    │   ├── prebuild_libs/       # 部分示例编译所需的第三方 / 预编译库
+    │   ├── sample_code/
+    │   │   ├── Makefile         # 按 DEMO_LIST 扫描 source/$(CHIP)/<demo>/<demo>.mk；DUAL_OS 判断在 Makefile 与 build.mk
+    │   │   ├── source/i6f/      # 各种 demo 例子，用户也可以在这里新增自己的 demo
+    │   │   ├── internal/        # 与 MI 相关的公共代码
+    │   │   └── out/             # 编译生成，bin 在 out/$(ARCH)/app
+    │   └── release_feature/
+    │       ├── source/dla/      # IPU 板端 demo
+    │       └── out/             # 编译生成
+    └── driver/
+        └── SensorDriver/        # sensor 驱动源码，RTOS 也使用这里的驱动源码
+```
+
+**project 目录**（编译与打包入口，重点关注 `image/configs/general`、`release`、`kbuild`）：
+
+```
+SourceCode/
+└── project/
+    ├── board/                                # 板级相关文件
+    │   ├── i6f/
+    │   │   ├── boot/
+    │   │   │   ├── nor/
+    │   │   │   │   ├── ipl                   # 含 ipl、ipl-dualos 等变体（同级另有 wp_table.nwf）
+    │   │   │   │   └── partition/            # 存放 flash list 文件
+    │   │   │   ├── usb/
+    │   │   │   │   └── upgrade/              # 含 ipl、tf_a、uboot
+    │   │   │   ├── optee/                    # OP-TEE 镜像（tee.bin）
+    │   │   │   ├── tf_a/                     # TF-A 镜像（u-bl31.*.bin 等）
+    │   │   │   ├── misc/                     # ISP API、IQ 等数据（如 misc/ps5250/）
+    │   │   │   └── vmm/                      # VMM 虚拟化镜像（vmm.bin 等）
+    │   │   ├── dla_file/                     # chip 带 IPU 时对应的 IPU 固件（ipu_lfw.bin）和模型文件（ipu_net/、ipu_open_models/）
+    │   │   └── iqfile/                       # IQ 文件（按 sensor 分子目录，另有 isp_api.xml、nir_api.xml 等）
+    │   ├── json/                             # MI 获取的外部参数 json 文件（board/json 下仅 modparam_debug.json；按产品分的在 board/i6f/json/{ipc,ipc-rtos,usbcam}）
+    │   └── uboot/                            # 公版默认 U-Boot 构建脚本（uboot.mk）
+    ├── configs/
+    │   └── demo/
+    │       └── defconfigs/
+    │           └── linux-comake_souffle.nor.glibc-11.1.0-squashfs.d2pro.512x512.bga2_defconfig    # linux-comake 产品配置示例
+    ├── image/                                # 所有制作 image 的配置文件、工具、脚本
+    │   ├── output/                           # 编译生成的产物：images/（分区镜像、boot.bin、kernel、rootfs.sqfs、miservice.sqfs、customer.ext4、partition_layout.txt、auto_update.txt、load_addr.txt、scripts/ 等）、rootfs/（rootfs 组装目录）、miservice/、customer/、map/、checksec_report.txt
+    │   ├── build/                            # 已经编译好的部分 image 制作工具及压缩包，例如 mkfwfs、mklittlefs、calc_nand_mfs.sh、perf / systemtap tar 包
+    │   ├── busybox/                          # 已经裁剪编译好的 busybox（按架构 / 工具链 / 静态动态分类的 tar.gz）
+    │   ├── codesize/                         # 各 defconfig 对应的代码大小统计基线（codesize.data、*.xlsm 等）
+    │   ├── configs/                          # 分区及打包相关的配置文件，请重点关注
+    │   │   ├── general/                      # 公版配置（该目录不允许修改，需要修改时应拷贝到 customize 目录）
+    │   │   │   ├── emmc.ext4fs.partition.config    # eMMC flash 的分区脚本
+    │   │   │   ├── emmc.ext4fs.tfa.optee.partition.config    # eMMC + TF-A / OP-TEE 的分区脚本
+    │   │   │   ├── nor_linux-comake.squashfs.tfa.partition.16M.config    # 当前编译（nor、linux-comake、16M）实际使用的分区脚本
+    │   │   │   ├── ...                       # 另有 nor / spinand / sdmmc / eMMC 等多种存储介质及组合的 *.partition.config
+    │   │   │   ├── customer.mk               # 决定打包哪些文件到 customer 分区，并且输出执行命令到脚本
+    │   │   │   ├── misc.mk                   # 决定打包哪些文件到 misc 分区（FWFS）下
+    │   │   │   ├── miservice.mk              # 决定打包哪些文件到 miservice 分区下，一般放置 MI 动态库和 kernel 的 KO（按 kbuild/customize/.../kernel_mod_list* 拷贝）
+    │   │   │   ├── ramdisk.mk                # 决定打包哪些文件到 ramdisk，决定启动脚本中执行哪些应用；ramdisk 也是真正第一个挂起的 rootfs
+    │   │   │   ├── rootfs_fastboot.mk        # rootfs fastboot 版本
+    │   │   │   ├── rootfs_fastboot_nonpm.mk  # 不带 PM（电源管理）的 rootfs fastboot 版本
+    │   │   │   └── rootfs.mk                 # 管理 rootfs 的打包信息（使用 rootfs.tar.gz、busybox、libc、etc 等组装 output/rootfs，并打包成 rootfs.sqfs）
+    │   │   └── customize/                    # 用户自定义配置目录（允许增改，如 cardv/rootfs.mk、h3.emmc.ext4fs.partition.config）；CUSTOMIZE_CONFIG=y 时优先使用
+    │   ├── etc/                              # 系统初始化配置（init.d/{rcS,udhcpc.script}、inittab、fstab、profile、mdev.conf 等，rootfs.mk 会拷贝到 rootfs/etc）
+    │   ├── firmwarefs-fuse/                  # fwfs 挂载相关的预编译 fuse 工具包（按架构 / 工具链分类的 tar.gz）
+    │   ├── fuse/                             # fuse 运行库预编译包（fuse-2.9.9-*.tar.gz）
+    │   ├── littlefs-fuse/                    # lfs Linux 应用预编译包（littlefs-fuse-*.tar.gz）
+    │   ├── makefile                          # image 制作的入口 Makefile，被 project/Makefile 调用，负责包含分区配置并串起 rootfs/ramdisk/分区镜像/scripts/load_addr_check 等流程
+    │   ├── makefiletools/                    # 制作 rootfs / 镜像的工具（bin/ 含 mmapparser、dispcfggen、otapack、logogen 等；src/ 为对应源码；script/ 含 lfs/fwfs/lwfs_pack.py、checksec.sh、make_*_upgrade_sgs.sh 等）
+    │   ├── image.mk                          # 分区的制作脚本，根据分区表信息，这里会调用对应工具去制作相应的 bin 档，在 output/images/ 目录下，并生成分区表相关信息（如 output/images/partition_layout.txt）
+    │   ├── ota.mk                            # 用于制作 OTA bin 的对应脚本（生成 sgsOta.bin、sgsOtaLayout.txt 等）
+    │   ├── script.mk                         # 用于制作分区烧录的脚本，生成在 output/images/scripts（如 [[set_partition.es、[[boot.es 等）；一般 U-Boot 进行烧录的时候，会调用该脚本，对 flash 进行擦除 / 写入
+    │   ├── rootfs/                           # rootfs 包（rootfs.tar.gz）
+    │   ├── security_boot_tools/              # 安全启动签名工具与密钥（sign_image.config、rsa2048/、rsa4096/、aeskey/、tools/）
+    │   └── systemtap/                        # 内核调试工具（systemtap 3.2）
+    ├── kbuild/
+    │   └── customize/
+    │       └── $(KERNEL_VERSION)/
+    │           └── i6f/
+    │               └── linux-comake/         # 主要关注下面的文件（kernel_mod_list、kernel_mod_list_late、kernel_mod_list_copy），决定会从 kernel 拷贝哪些 ko 到 project
+    ├── release/
+    │   ├── chip/
+    │   │   └── i6f/                          # SDK 对应的库文件
+    │   │       ├── ipc/                      # ipc 产品相关库，含 MI SDK（016A/、common/）
+    │   │       ├── ipc-rtos/                 # ipc-rtos 产品相关库（common/）
+    │   │       ├── usbcam/                   # usbcam 产品相关库（016A/、common/）
+    │   │       └── sgs_common_libs/          # SGS 通用库（glibc/、uclibc/）
+    │   └── include/                          # SDK 头文件（独立 git 仓库）
+    ├── scripts/                              # 内核 kbuild 脚本（basic、kconfig、mod、dtc 等）及 scripts/sgs/{benchmark,gdb,release,scm}
+    └── tools/                                # 预编译工具链（glibc/<版本>、uclibc/<版本>、llvm/12.0.5、clang-13）与调试 / 生产工具（apitool、calibration_tool、cvtool、codesize、usb_factory_tool 等；无 iqtool）
+```
+
+**optee 目录**：
+
+```
+SourceCode/
+└── optee/
+    ├── optee_os/        # TEE OS 源码
+    ├── optee_client/    # 客户端库
+    └── optee_examples/  # 示例
 ```
 
 ---
